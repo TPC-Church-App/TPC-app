@@ -10,11 +10,13 @@ export default function PageHeader({
   roleLabel,
   initials,
   recentAnnouncements,
+  onMenuClick,
 }: {
   fullName: string;
   roleLabel: string;
   initials: string;
   recentAnnouncements: any[];
+  onMenuClick: () => void;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -43,21 +45,25 @@ export default function PageHeader({
   };
 
   return (
-    <header className="sticky top-0 z-10 border-b border-gray-200/70 bg-white/80 backdrop-blur-md">
-      <div className="flex items-center justify-between px-4 sm:px-6 py-4">
-        {/* LEFT: Title */}
-        <div className="flex items-center gap-3">
-          {/* Mobile Menu Icon (Placeholder) */}
-          <button className="md:hidden p-2 text-gray-600">
+    <header className="sticky top-0 z-30 border-b border-gray-200/70 bg-white/80 backdrop-blur-md">
+      <div className="flex items-center justify-between gap-2 px-4 py-3 sm:px-6 sm:py-4">
+        {/* LEFT: Menu + Title */}
+        <div className="flex min-w-0 items-center gap-3">
+          <button
+            type="button"
+            onClick={onMenuClick}
+            className="rounded-lg p-2 text-gray-600 transition hover:bg-gray-100 md:hidden"
+            aria-label="Open menu"
+          >
             <Menu size={20} />
           </button>
-          <h1 className="text-lg sm:text-xl font-bold text-gray-800 tracking-tight truncate">
+          <h1 className="truncate text-base font-bold tracking-tight text-gray-800 sm:text-xl">
             {getPageTitle()}
           </h1>
         </div>
 
-        {/* MIDDLE: Search (Hidden on mobile) */}
-        <div className="relative max-w-md flex-1 hidden md:block mx-4">
+        {/* MIDDLE: Search (desktop only) */}
+        <div className="relative mx-4 hidden max-w-md flex-1 md:block">
           <form onSubmit={handleSearch}>
             <Search
               size={16}
@@ -73,13 +79,14 @@ export default function PageHeader({
           </form>
         </div>
 
-        {/* RIGHT: Notifications & User Chip */}
-        <div className="flex items-center gap-2 sm:gap-4">
+        {/* RIGHT: Notifications + User chip */}
+        <div className="flex shrink-0 items-center gap-2 sm:gap-4">
           <div className="relative">
             <button
               type="button"
               onClick={() => setShowNotifications(!showNotifications)}
               className="relative rounded-full border border-gray-200 bg-white p-2 text-gray-500 transition hover:border-[#C9A24A]/40 hover:text-[#C9A24A]"
+              aria-label="Notifications"
             >
               <Bell size={18} />
               {recentAnnouncements.length > 0 && (
@@ -88,13 +95,13 @@ export default function PageHeader({
             </button>
 
             {showNotifications && (
-              <div className="absolute right-0 mt-2 w-72 sm:w-80 rounded-xl border border-gray-100 bg-white shadow-lg overflow-hidden z-50">
-                <div className="p-3 border-b border-gray-100 bg-gray-50">
+              <div className="absolute right-0 z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-gray-100 bg-white shadow-lg sm:w-80">
+                <div className="border-b border-gray-100 bg-gray-50 p-3">
                   <p className="text-sm font-semibold text-gray-800">
                     Recent Announcements
                   </p>
                 </div>
-                <ul className="divide-y divide-gray-100 max-h-64 overflow-y-auto">
+                <ul className="max-h-64 divide-y divide-gray-100 overflow-y-auto">
                   {recentAnnouncements.length === 0 ? (
                     <li className="p-4 text-center text-sm text-gray-500">
                       No announcements yet.
@@ -103,21 +110,24 @@ export default function PageHeader({
                     recentAnnouncements.map((a) => (
                       <li
                         key={a.id}
-                        className="p-4 hover:bg-gray-50 transition"
+                        className="p-4 transition hover:bg-gray-50"
                       >
                         <p className="text-sm font-medium text-gray-900">
                           {a.title}
                         </p>
-                        <p className="text-xs text-gray-500 line-clamp-2 mt-1">
+                        <p className="mt-1 line-clamp-2 text-xs text-gray-500">
                           {a.body}
                         </p>
                       </li>
                     ))
                   )}
                 </ul>
-                <div className="p-2 border-t border-gray-100 text-center bg-gray-50">
+                <div className="border-t border-gray-100 bg-gray-50 p-2 text-center">
                   <button
-                    onClick={() => router.push('/dashboard/announcements')}
+                    onClick={() => {
+                      setShowNotifications(false);
+                      router.push('/dashboard/announcements');
+                    }}
                     className="text-xs font-bold text-[#C9A24A] hover:underline"
                   >
                     View All Announcements
@@ -127,12 +137,12 @@ export default function PageHeader({
             )}
           </div>
 
-          {/* User Chip (Initials only on mobile) */}
-          <div className="flex items-center gap-2 sm:gap-3 rounded-full border border-gray-200 bg-white p-1 sm:py-1.5 sm:pl-1.5 sm:pr-4 shadow-sm">
-            <div className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-gold-gradient text-xs sm:text-sm font-bold text-[#1F1F1F]">
+          {/* User chip — initials only on mobile */}
+          <div className="flex items-center gap-2 rounded-full border border-gray-200 bg-white p-1 shadow-sm sm:gap-3 sm:py-1.5 sm:pl-1.5 sm:pr-4">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gold-gradient text-xs font-bold text-[#1F1F1F] sm:h-9 sm:w-9 sm:text-sm">
               {initials}
             </div>
-            <div className="hidden sm:block text-left">
+            <div className="hidden text-left sm:block">
               <p className="text-sm font-semibold leading-tight text-gray-800">
                 {fullName}
               </p>

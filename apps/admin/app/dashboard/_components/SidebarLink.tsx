@@ -11,6 +11,8 @@ type Props = {
   icon: ReactNode;
   label: string;
   exact?: boolean;
+  /** Called after a tap — used to close the mobile drawer */
+  onNavigate?: () => void;
 };
 
 export default function SidebarLink({
@@ -18,6 +20,7 @@ export default function SidebarLink({
   icon,
   label,
   exact = false,
+  onNavigate,
 }: Props) {
   const pathname = usePathname();
   const isActive = exact
@@ -27,6 +30,7 @@ export default function SidebarLink({
   return (
     <Link
       href={href}
+      onClick={onNavigate}
       className={[
         'group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all',
         isActive
@@ -34,7 +38,6 @@ export default function SidebarLink({
           : 'text-gray-400 hover:bg-white/[0.04] hover:text-gray-100',
       ].join(' ')}
     >
-      {/* Gold left-border indicator */}
       <span
         className={[
           'absolute left-0 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full transition-all',
@@ -44,7 +47,6 @@ export default function SidebarLink({
         ].join(' ')}
       />
 
-      {/* Icon wrapper carries the gold color — Lucide inherits via currentColor */}
       <span
         className={
           isActive
