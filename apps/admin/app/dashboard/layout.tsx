@@ -21,16 +21,21 @@ export default async function DashboardLayout({
     .eq('id', user.id)
     .single();
 
+  const role = profile?.role || 'member';
+
+  // 🚨 BLOCK UNAUTHORIZED ROLES
+  if (!['super_admin', 'pastor', 'usher', 'finance'].includes(role)) {
+    redirect('/login');
+  }
+
   const { data: announcements } = await supabase
     .from('announcements')
     .select('id, title, body')
     .order('created_at', { ascending: false })
     .limit(3);
 
-  const role = profile?.role || 'member';
   const fullName = profile?.full_name || user.email || 'Admin';
   const roleLabel = role.replace('_', ' ');
-
   const initials =
     fullName
       .split(' ')
@@ -46,7 +51,7 @@ export default async function DashboardLayout({
       fullName={fullName}
       roleLabel={roleLabel}
       initials={initials}
-      recentAnnouncements={announcements || []}
+      announcements={announcements || []}
     >
       {children}
     </DashboardShell>
