@@ -3,7 +3,7 @@
   "name": "tpc-app",
   "compatibility_date": "2026-12-08",
   "observability": {
-    "enabled": true
+    "enabled": true,
   },
-  "previews": {}
+  "previews": {},
 }
